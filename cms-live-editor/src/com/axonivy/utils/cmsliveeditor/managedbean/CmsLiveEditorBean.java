@@ -14,7 +14,7 @@ import static com.axonivy.utils.cmsliveeditor.constants.CmsConstants.CONTENT_FOR
 import static com.axonivy.utils.cmsliveeditor.constants.CmsConstants.CONTENT_FORM_TABLE_CMS_KEYS;
 import static com.axonivy.utils.cmsliveeditor.constants.CmsConstants.ERROR_MESSAGE_FOR_CMS_FILE_UPLOAD;
 import static java.util.stream.Collectors.toList;
-import static javax.faces.application.FacesMessage.SEVERITY_INFO;
+import static jakarta.faces.application.FacesMessage.SEVERITY_INFO;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 import java.io.Serial;
@@ -30,11 +30,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-import javax.annotation.PostConstruct;
-import javax.faces.application.FacesMessage;
-import javax.faces.bean.ManagedBean;
-import javax.faces.bean.ViewScoped;
-import javax.faces.context.FacesContext;
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.inject.Named;
+import jakarta.faces.view.ViewScoped;
+import jakarta.faces.context.FacesContext;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
@@ -68,22 +68,19 @@ import com.axonivy.utils.cmsliveeditor.utils.FileUtils;
 import com.axonivy.utils.cmsliveeditor.utils.IvyVariableUtils;
 import com.axonivy.utils.cmsliveeditor.utils.PathUtils;
 import com.axonivy.utils.cmsliveeditor.utils.Utils;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
-import ch.ivyteam.ivy.application.ActivityState;
-import ch.ivyteam.ivy.application.IActivity;
-import ch.ivyteam.ivy.application.IApplication;
-import ch.ivyteam.ivy.application.IProcessModel;
-import ch.ivyteam.ivy.application.app.IApplicationRepository;
+import ch.ivyteam.ivy.application.app.Application;
+import ch.ivyteam.ivy.application.app.ApplicationRepository;
 import ch.ivyteam.ivy.cm.ContentObject;
 import ch.ivyteam.ivy.cm.exec.ContentManagement;
 import ch.ivyteam.ivy.environment.Ivy;
 import ch.ivyteam.ivy.security.ISecurityContext;
 
 @ViewScoped
-@ManagedBean
+@Named
 public class CmsLiveEditorBean implements Serializable {
   @Serial
   private static final long serialVersionUID = 1L;
@@ -119,21 +116,16 @@ public class CmsLiveEditorBean implements Serializable {
     isShowEditorCms = FacesContexts.evaluateValueExpression("#{data.showEditorCms}", Boolean.class);
     savedCmsMap = new HashMap<>();
     pmvCmsMap = new HashMap<>();
-    for (var app : IApplicationRepository.of(ISecurityContext.current()).all()) {
-      app.getProcessModels().stream().filter(CmsLiveEditorBean::isActive).map(IProcessModel::getReleasedProcessModelVersion)
-          .filter(CmsLiveEditorBean::isActive)
-          .forEach(pmv -> getAllChildrenOfPmv(pmv.getName(), ContentManagement.cms(pmv).root()));
-    }
+    ApplicationRepository.of(ISecurityContext.current()).allReleased()
+        .filter(app -> app.state().active())
+        .flatMap(app -> app.projects().all())
+        .forEach(pmv -> getAllChildrenOfPmv(pmv.name(), ContentManagement.cms(pmv).root()));
     onAppChange();
     initLocales();
     isFullPathVisible = IvyUserService.getUserPropertyWithBooleanValue(UserConstants.FULL_PATH_VIEW_STATUS);
     maxTranslatedCmsEntriesForWarning =
         IvyVariableUtils.getIntegerVariableOrDefault(IvyVariables.MAX_TRANSLATED_CMS_ENTRIES_FOR_WARNING,
             IvyVariables.MAX_TRANSLATED_CMS_ENTRIES_FOR_WARNING_DEFAULT_VALUE);
-  }
-
-  private static boolean isActive(IActivity processModelVersion) {
-    return processModelVersion != null && ActivityState.ACTIVE == processModelVersion.getActivityState();
   }
 
   private void getAllChildrenOfPmv(String pmvName, ContentObject rootElement) {
@@ -333,7 +325,7 @@ public class CmsLiveEditorBean implements Serializable {
         cmsContent.setNewFileSize(0);
         cmsContent.setNewFileContent(null);
         cmsContent.setEditing(false);
-        CmsContentLoader.loadCmsFileFromApplicationCms(selectedCms, cmsContent, IApplication.current());
+        CmsContentLoader.loadCmsFileFromApplicationCms(selectedCms, cmsContent, Application.current());
       });
     }
   }
@@ -473,7 +465,7 @@ public class CmsLiveEditorBean implements Serializable {
     PF.current().ajax().update(CONTENT_FORM_CMS_VALUES, CONTENT_FORM_CMS_COLUMN, CONTENT_FORM_EDITABLE_COLUMN);
   }
 
-  public void saveAll() throws JsonProcessingException {
+  public void saveAll() throws JacksonException {
     var languageIndexAndContentJsonString =
         FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("values");
     List<CmsValueDto> cmsValues = mapper.readValue(languageIndexAndContentJsonString, new TypeReference<>() {});
@@ -561,7 +553,7 @@ public class CmsLiveEditorBean implements Serializable {
   }
 
   private static String currentApplicationName() {
-    return IApplication.current() != null ? IApplication.current().getName() : StringUtils.EMPTY;
+    return Application.current() != null ? Application.current().name() : StringUtils.EMPTY;
   }
 
   public void downloadFinished() {
