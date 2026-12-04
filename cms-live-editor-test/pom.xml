@@ -5,7 +5,7 @@
   <parent>
     <groupId>com.axonivy.ivy.api</groupId>
     <artifactId>ivy-project-parent</artifactId>
-    <version>14.0.0</version>
+    <version>14.0.2</version>
     <relativePath></relativePath>
   </parent>
   <groupId>com.axonivy.utils.cmsliveeditor</groupId>
@@ -79,10 +79,6 @@
         <groupId>com.axonivy.ivy.ci</groupId>
         <artifactId>project-build-plugin</artifactId>
         <extensions>true</extensions>
-        <configuration>
-          <encoding>UTF-8</encoding>
-          <compilerWarnings>false</compilerWarnings>
-        </configuration>
       </plugin>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
