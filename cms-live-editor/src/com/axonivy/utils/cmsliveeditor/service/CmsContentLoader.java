@@ -7,7 +7,7 @@ import com.axonivy.utils.cmsliveeditor.model.CmsContent;
 import com.axonivy.utils.cmsliveeditor.utils.FileUtils;
 
 import ch.ivyteam.ivy.application.app.Application;
-import ch.ivyteam.ivy.application.IProcessModelVersion;
+import ch.ivyteam.ivy.application.project.Project;
 import ch.ivyteam.ivy.cm.ContentObject;
 import ch.ivyteam.ivy.cm.ContentObjectReader;
 import ch.ivyteam.ivy.cm.ContentObjectValue;
@@ -19,11 +19,11 @@ public class CmsContentLoader {
   private CmsContentLoader() {}
 
   public static void loadFileContentOfCms(Cms selectedCms) {
-    Application.current().getProcessModelVersions().filter(pmv -> pmv.getName().equals(selectedCms.getPmvName()))
+    Application.current().projects().all().filter(pmv -> pmv.name().equals(selectedCms.getPmvName()))
         .findFirst().ifPresent(pmv -> loadFileContentFromPmv(selectedCms, pmv));
   }
 
-  private static void loadFileContentFromPmv(Cms cms, IProcessModelVersion pmv) {
+  private static void loadFileContentFromPmv(Cms cms, Project pmv) {
     Optional.ofNullable(ContentManagement.cms(pmv)).flatMap(contentMgmt -> contentMgmt.get(cms.getUri()))
         .ifPresent(contentObject -> loadFileContentOfCmsContent(cms, contentObject));
   }
