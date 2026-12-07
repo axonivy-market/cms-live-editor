@@ -445,7 +445,7 @@ public class CmsLiveEditorWebTest {
     $(".cms-translate-btn").shouldBe(visible, Duration.ofSeconds(5)).click();
     var translationMenu = $(By.id("content-form:cms-translate-btn_menu"));
     translationMenu.shouldBe(visible, Duration.ofSeconds(5));
-    translationMenu.$$(By.cssSelector(".ui-menuitem-link.ui-corner-all span")).filter(matchText(item)).filter(visible)
+    translationMenu.$$(By.cssSelector(".ui-menuitem-link span")).filter(matchText(item)).filter(visible)
         .first().click();
   }
 
