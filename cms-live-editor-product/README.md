@@ -122,4 +122,4 @@ By default, the maximum file size for CMS uploads is 50 MB. If needed, you can m
 > **Note**  
 > To use Auto Translation with DeepL, you must configure the required variables.  
 > Please refer to the official setup guide:  
-> https://market.axonivy.com/deepl-connector?version=12.0.3#setup
+> https://market.axonivy.com/deepl-connector?version=14.0.0#setup
