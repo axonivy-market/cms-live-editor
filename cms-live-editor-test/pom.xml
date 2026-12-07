@@ -9,13 +9,13 @@
   </parent>
   <groupId>com.axonivy.utils.cmsliveeditor</groupId>
   <artifactId>cms-live-editor-test</artifactId>
-  <version>14.0.0</version>
+  <version>14.0.1-SNAPSHOT</version>
   <packaging>iar-integration-test</packaging>
   <dependencies>
     <dependency>
       <groupId>com.axonivy.utils.cmsliveeditor</groupId>
       <artifactId>cms-live-editor</artifactId>
-      <version>14.0.0</version>
+      <version>14.0.1-SNAPSHOT</version>
       <type>iar</type>
     </dependency>
     <dependency>
